@@ -1,6 +1,6 @@
 ﻿# Goosedale
 
-Laravel 13 with Blade, Tailwind CSS 4, Vite, session authentication and secure media storage. This directory was empty before setup. Your existing `goosedale_event` database was empty, backed up privately, changed from Latin-1 to utf8mb4, and migrated without resetting data. Other databases were not changed. No live deployment or hosting cron registration has occurred.
+Laravel 13 with Blade, Tailwind CSS 4, Vite, separate admin authentication and secure media storage. The admin migration uses the isolated goosedale_laravel database, preserving existing Laravel administrator data. Legacy functionality/schema are based on E:\xampp\htdocs\well-known and the confirmed goosedale_event (2).sql export; no legacy business records were imported. See docs/MIGRATION_TRACKER.md and docs/TESTING_REPORT.md for implemented modules, verification and remaining acceptance work. No live deployment or hosting cron registration has occurred.
 
 ## Installed versions
 

@@ -145,3 +145,20 @@ Before relying on a package's API, confirm its installed version:
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+## Approved admin UI standard
+
+The Customers index is the approved visual reference. Keep its appearance stable; use the shared implementation for existing and future admin modules.
+
+- Extend `admin.layouts.app`. Its content area automatically receives `admin-module`; if a view overrides `content-class`, retain that class. The approved Customers index intentionally uses `customers-reference`.
+- Use `<x-admin.page-header>` for module and subpage headings. Put the title on the left and relevant actions on the right; do not create a second action row or place the heading inside a padded card. Pass an optional `eyebrow` and an `actions` array containing `label`, named-route `href`, and optional `variant` (`primary` or `secondary`). Build only actions permitted by existing authorization rules.
+- Use `admin-action admin-action-primary` for primary buttons and `admin-action admin-action-secondary` for outline/secondary links. Both use 46px control height, 13px text, 16px horizontal padding and 12px action spacing. Preserve existing icons; decorative icons must be hidden from assistive technology.
+- Use GET forms with `module-filters admin-filters`, existing filter names/values and `<x-admin.filter-actions :reset-url="route('admin.example.index')" />`. Labels sit above 46px inputs/selects; buttons align to the control baseline. Reset must link to the unfiltered existing index route. Keep filter values in any relocated CSV/export link using the module's existing allowlist.
+- On narrow screens, action groups wrap and filters use two equal columns. Keep long tables inside `table-scroll`; do not introduce viewport overflow, forced desktop widths or CSS zoom.
+- Reuse `admin-table`, `table-actions`, `module-pagination`, `admin-card profile-card`, `admin-form profile-form`, and the existing alert partial. Keep table spacing aligned with Customers. Use `<x-admin.status-badge>` with a presentation-only `tone` of `positive`, `neutral` or `warning`; do not change stored status values or status-transition rules.
+- Use `<x-admin.form-actions label="Save changes" />` inside forms. Keep Cancel/Back in the page header where applicable. Preserve form methods, actions, CSRF tokens, method spoofing, field names, validation attributes, old values, upload encoding and JavaScript data hooks.
+- Use `admin-action-form` for compact inline action forms and `admin-report-form` for report controls. Do not invent filters, tables, exports or Add actions on Settings, Profile, Dashboard or other pages where they are irrelevant.
+- Keep UI-only code out of controllers/services and scope shared module CSS under `admin-module`. Reuse the shared aliases for the approved Customers controls instead of duplicating their CSS. Do not apply module form/card styles to login pages, generated PDFs, email templates or public pages.
+- After UI changes, rebuild Vite, compile Blade, run the affected existing feature tests and visually check the relevant list/form/detail pages at desktop, tablet and mobile sizes. Check links, filtered exports, Filter/Reset, keyboard navigation and overflow. Preserve business logic, routes, permissions, authentication, database structure and real-service safety.
+
+Shared anonymous components live in `resources/views/components/admin/`. Existing asset/content list and form partials in `resources/views/admin/components/` use the same standard and should be reused for appropriate modules.

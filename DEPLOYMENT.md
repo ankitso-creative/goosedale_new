@@ -119,3 +119,14 @@ If a release fails, enter maintenance, stop cron, restore the previous compatibl
 If behind a reverse proxy, configure only the provider's known trusted proxy addresses and forwarded HTTPS headers in Laravel middleware. Do not blindly trust arbitrary proxy headers. Ask the host to enforce HTTPS redirects and OPcache settings.
 
 Official references: [Laravel 13 deployment](https://laravel.com/docs/13.x/deployment), [database](https://laravel.com/docs/13.x/database), [filesystem](https://laravel.com/docs/13.x/filesystem), [Vite](https://vite.dev/guide/), [Tailwind Vite integration](https://tailwindcss.com/docs/installation/using-vite).
+
+
+## Migrated admin modules and private documents
+
+Deploy the reviewed legacy schema, customer reset-token and lookup-index migrations with the module classes, routes, Blade views and rebuilt assets. The local target is goosedale_laravel; production must use a separate cPanel-prefixed target database. Preserve existing Laravel data, APP_KEY, .env and persistent storage. Installing this release does not authorize importing the legacy SQL dump.
+
+Composer is resolved against PHP 8.5.13 and supports 8.5.14; check both web/CLI environments with composer check-platform-reqs. PDF/QR generation uses pure-PHP Dompdf and Endroid with DOM, SimpleXML and iconv. Keep storage/framework/cache writable for font metrics and temporary rendering, and storage/app/private/media private and writable for UUID document objects. Ship resources/fonts/admin with the application. SVG QR output does not require GD, a shell command or a paid API.
+
+PDF downloads require an authenticated administrator; do not symlink private document storage to public_html. Exclude .tools, .backups, test output and SQL exports from the deployed web root. Confirmations and reminders use the existing database queue; enable the bounded worker only after configuring and testing SMTP. Source disabled bulk-email cron utilities were not enabled.
+
+Payment/refund execution remains disabled. Configure future sandbox secrets only through .env placeholders and follow docs/PAYMENT_INTEGRATION.md before enabling a reviewed adapter. Production provider activation requires separate approval.
