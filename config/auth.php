@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\LegacyCustomer;
 use App\Models\User;
 
 return [
@@ -67,6 +68,10 @@ return [
     */
 
     'providers' => [
+        'legacy-customers' => [
+            'driver' => 'eloquent',
+            'model' => LegacyCustomer::class,
+        ],
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
@@ -98,6 +103,12 @@ return [
     */
 
     'passwords' => [
+        'legacy-customers' => [
+            'provider' => 'legacy-customers',
+            'table' => 'customer_password_reset_tokens',
+            'expire' => 60,
+            'throttle' => 60,
+        ],
         'users' => [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),

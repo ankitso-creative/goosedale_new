@@ -1,10 +1,11 @@
+@php($administrator = $administrator ?? auth('admin')->user())
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>Dashboard | Goosedale administration</title>
+    <title>@yield('title', 'Dashboard') | Goosedale administration</title>
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
 <body class="admin-workspace">
@@ -13,7 +14,7 @@
     @include('admin.partials.sidebar')
     <div class="workspace-content">
         @include('admin.partials.header')
-        <main id="main-content" class="dashboard-content" tabindex="-1">@yield('content')</main>
+        <main id="main-content" class="dashboard-content @yield('content-class', 'admin-module')" tabindex="-1">@yield('content')</main>
     </div>
 </body>
 </html>

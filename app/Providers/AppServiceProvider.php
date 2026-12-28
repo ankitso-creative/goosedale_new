@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Models\Media;
 use App\Policies\MediaPolicy;
+use App\Services\DisabledPaymentGateway;
+use App\Services\Payments\PaymentGateway;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -18,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(PaymentGateway::class, DisabledPaymentGateway::class);
         if ($path = config('hosting.public_path')) {
             $this->app->usePublicPath($path);
             config(['filesystems.links' => [public_path('storage') => storage_path('app/public')]]);

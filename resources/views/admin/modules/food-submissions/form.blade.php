@@ -1,0 +1,17 @@
+@extends('admin.layouts.app')
+@section('title','Food menu')
+@section('content')
+<x-admin.page-header :title="($record ? 'Edit' : 'Add').' food menu'" :actions="[['label' => 'Cancel', 'href' => route('admin.food-submissions.index')]]" />
+<section class="admin-card profile-card">@include('admin.partials.alerts')
+@php($booking=$record ? $bookings->first(fn($item)=>$item->user_id==$record->user_id && $item->table_booking_date==$record->date) : null)
+<form method="POST" class="profile-form" action="{{ $record ? route('admin.food-submissions.update',$record->id) : route('admin.food-submissions.store') }}">@csrf @if($record) @method('PUT') @endif
+<label>Customer<select name="user_id" required>@foreach($customers as $customer)<option value="{{ $customer->id }}" @selected(old('user_id',$record?->user_id)==$customer->id)>{{ $customer->name }}</option>@endforeach</select></label><label>Event date<input name="date" type="date" required value="{{ old('date',$record ? \Carbon\Carbon::createFromTimestamp($record->date,config('legacy.timezone'))->format('Y-m-d') : '') }}"></label>
+<label>Email<input type="email" name="email" required value="{{ old('email',$record?->email) }}"></label><label>Phone<input name="phone" required value="{{ old('phone',$record?->phone) }}"></label>
+<fieldset data-repeat-group><legend>Guest menu choices</legend><div data-repeat-rows>
+@foreach(old('menu',$record?->details('food_details') ?? [['first_name'=>'','last_name'=>'']]) as $index=>$guest)
+<div data-repeat-row><label>First name<input name="menu[{{ $index }}][first_name]" required value="{{ $guest['first_name'] ?? '' }}"></label><label>Last name<input name="menu[{{ $index }}][last_name]" required value="{{ $guest['last_name'] ?? '' }}"></label>
+@foreach(['starter'=>1,'mains'=>2,'accompaniments'=>5,'desserts'=>3] as $field=>$category)<label>{{ ucfirst($field) }}<select name="menu[{{ $index }}][{{ $field }}]" @required($field!=='accompaniments')><option value="">Select</option>@foreach($choices->where('category',$category) as $choice)<option value="{{ $choice->menu_name }}" @selected(($guest[$field] ?? '')===$choice->menu_name)>{{ $choice->menu_name }} ({{ $choice->event_type ? 'New Year' : 'Christmas' }})</option>@endforeach</select></label>@endforeach<button type="button" data-remove-row>Remove guest</button></div>@endforeach</div><button type="button" data-repeat-add>Add guest</button></fieldset>
+<fieldset data-repeat-group><legend>Dietary requirements</legend><div data-repeat-rows>@foreach(old('dietary',$record?->details('name_list') ?: [['name'=>'','type'=>'','details'=>'']]) as $index=>$item)<div data-repeat-row>@foreach(['name','type','details'] as $field)<label>{{ ucfirst($field) }}<input name="dietary[{{ $index }}][{{ $field }}]" value="{{ $item[$field] ?? '' }}"></label>@endforeach<button type="button" data-remove-row>Remove dietary entry</button></div>@endforeach</div><button type="button" data-repeat-add>Add dietary entry</button></fieldset>
+<label>Cheese boards (£29.50 each, Christmas only)<input type="number" name="cheese_board_quantity" min="0" max="20" value="{{ old('cheese_board_quantity',round(($booking?->cheese_board ?? 0)/29.50)) }}"></label>
+<label>Drinks / wine<textarea name="drinks">{{ old('drinks',$record?->drinks) }}</textarea></label><label>Additional information<textarea name="description">{{ old('description',$record?->description) }}</textarea></label><x-admin.form-actions label="Save menu and PDF" /></form></section>
+@endsection

@@ -1,7 +1,20 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\BookingPlaceController;
+use App\Http\Controllers\Admin\ConfirmationRecipientController;
+use App\Http\Controllers\Admin\ContentPageController;
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DrinksOrderController;
+use App\Http\Controllers\Admin\EmailLogController;
+use App\Http\Controllers\Admin\EmailTemplateController;
+use App\Http\Controllers\Admin\FoodSubmissionController;
+use App\Http\Controllers\Admin\GalleryImageController;
+use App\Http\Controllers\Admin\MenuChoiceController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Middleware\AuthenticateAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -10,6 +23,47 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:admin-login')->name('login.store');
 
     Route::middleware(AuthenticateAdmin::class)->group(function (): void {
+        Route::get('/orders/{record}/export', [OrderController::class, 'singleExport'])->whereNumber('record')->name('orders.single-export');
+        Route::post('/orders/{record}/refund', [OrderController::class, 'refund'])->whereNumber('record')->middleware('throttle:5,1')->name('orders.refund');
+        Route::get('/food-submissions/export', [FoodSubmissionController::class, 'export'])->name('food-submissions.export');
+        Route::get('/food-submissions/{record}/export', [FoodSubmissionController::class, 'singleExport'])->whereNumber('record')->name('food-submissions.single-export');
+        Route::get('/drinks-orders/export', [DrinksOrderController::class, 'export'])->name('drinks-orders.export');
+        Route::post('/orders/{record}/email', [OrderController::class, 'email'])->whereNumber('record')->middleware('throttle:10,1')->name('orders.email');
+        Route::post('/drinks-orders/{record}/email', [DrinksOrderController::class, 'email'])->whereNumber('record')->middleware('throttle:10,1')->name('drinks-orders.email');
+        Route::get('/food-submissions/{record}/download', [FoodSubmissionController::class, 'download'])->whereNumber('record')->name('food-submissions.download');
+        Route::resource('food-submissions', FoodSubmissionController::class)->except('show')->parameters(['food-submissions' => 'record'])->whereNumber('record');
+        Route::get('/drinks-orders/{record}/download', [DrinksOrderController::class, 'download'])->whereNumber('record')->name('drinks-orders.download');
+        Route::patch('/drinks-orders/{record}/paid', [DrinksOrderController::class, 'paid'])->whereNumber('record')->name('drinks-orders.paid');
+        Route::resource('drinks-orders', DrinksOrderController::class)->except(['show', 'destroy'])->parameters(['drinks-orders' => 'record'])->whereNumber('record');
+        Route::get('/orders/export', [OrderController::class, 'export'])->name('orders.export');
+        Route::get('/orders/availability/{event}', [OrderController::class, 'availability'])->whereNumber('event')->name('orders.availability');
+        Route::patch('/orders/{record}/payment', [OrderController::class, 'payment'])->whereNumber('record')->name('orders.payment');
+        Route::post('/orders/{record}/ticket', [OrderController::class, 'generateTicket'])->whereNumber('record')->middleware('throttle:10,1')->name('orders.generate-ticket');
+        Route::get('/orders/{record}/ticket', [OrderController::class, 'ticket'])->whereNumber('record')->name('orders.ticket');
+        Route::resource('orders', OrderController::class)->except('destroy')->parameters(['orders' => 'record'])->whereNumber('record');
+        Route::post('/customers/{record}/password-reset', [CustomerController::class, 'sendPasswordReset'])->whereNumber('record')->middleware('throttle:20,1')->name('customers.password-reset');
+        Route::get('/customers/export', [CustomerController::class, 'export'])->name('customers.export');
+        Route::patch('/customers/{record}/status', [CustomerController::class, 'status'])->whereNumber('record')->name('customers.status');
+        Route::resource('customers', CustomerController::class)->except('show')->parameters(['customers' => 'record'])->whereNumber('record');
+        Route::post('/email-logs/{record}/resend', [EmailLogController::class, 'resend'])->whereNumber('record')->middleware('throttle:20,1')->name('email-logs.resend');
+        Route::resource('email-logs', EmailLogController::class)->only(['index', 'show', 'destroy'])->parameters(['email-logs' => 'record'])->whereNumber('record');
+        Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::get('/dashboard/financial-report', [DashboardController::class, 'financialReport'])->name('dashboard.financial-report');
+        Route::get('/booking-places/{record}/download', [BookingPlaceController::class, 'download'])->whereNumber('record')->name('booking-places.download');
+        Route::patch('/booking-places/{record}/sold', [BookingPlaceController::class, 'sold'])->whereNumber('record')->name('booking-places.sold');
+        Route::resource('booking-places', BookingPlaceController::class)->except('show')->parameters(['booking-places' => 'record'])->whereNumber('record');
+        Route::get('/gallery/{record}/download', [GalleryImageController::class, 'download'])->whereNumber('record')->name('gallery.download');
+        Route::resource('gallery', GalleryImageController::class)->except('show')->parameters(['gallery' => 'record'])->whereNumber('record');
+        Route::get('/confirmation-recipients/export', [ConfirmationRecipientController::class, 'export'])->name('confirmation-recipients.export');
+        Route::patch('/confirmation-recipients/{record}/status', [ConfirmationRecipientController::class, 'status'])->whereNumber('record')->name('confirmation-recipients.status');
+        Route::resource('confirmation-recipients', ConfirmationRecipientController::class)->parameters(['confirmation-recipients' => 'record'])->whereNumber('record');
+        Route::resource('pages', ContentPageController::class)->parameters(['pages' => 'record'])->whereNumber('record');
+        Route::resource('email-templates', EmailTemplateController::class)->parameters(['email-templates' => 'record'])->whereNumber('record');
+        Route::patch('/menu-choices/{menuChoice}/status', [MenuChoiceController::class, 'status'])->whereNumber('menuChoice')->name('menu-choices.status');
+        Route::resource('menu-choices', MenuChoiceController::class)->except('show')->parameters(['menu-choices' => 'menuChoice'])->whereNumber('menuChoice');
+        Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+        Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
         Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
     });
