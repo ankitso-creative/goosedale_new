@@ -1,8 +1,10 @@
-# Security model and operational requirements
+﻿# Security model and operational requirements
 
 The website document root must be **public/**. Application code, `.env`, `.git`, vendor, configuration, database files, private media, logs and backups belong outside it. The root Apache deny rule is a fallback; a correct document root is mandatory. Do not use 777 or publish PHP information, migration, cache-reset or cron endpoints.
 
 ## Authentication, requests and data
+
+Admin routes use a dedicated `admin` session guard, while the public site retains `web`. Administrator logins require `is_admin=true`, and middleware rechecks this privilege for every protected request, including JSON requests. The privilege flag is not mass assignable. Failed admin logins use a generic error and independent account/IP rate limits. Logout is POST/CSRF-protected, removes the admin guard login, invalidates the shared session and regenerates its CSRF token; invalidating the shared session also clears other logins stored in that session. Only the interactive `app:create-admin` command provisions new administrators. It rejects duplicate emails instead of promoting existing accounts.
 
 - Session-based Laravel authentication; login has per-IP and per-account rate limits. Login regenerates the session ID; logout invalidates the session and rotates CSRF tokens. There are no default accounts, public registration or password recovery routes. Provision accounts interactively with `app:create-user`. The command requires a confirmed password of at least 12 characters with mixed case, numbers and symbols. User passwords use Laravel's hashed cast and bcrypt (production cost 12).
 - Web routes retain Laravel's CSRF middleware; state-changing forms include `@csrf`. Passwords are never flashed as old input. Use only validated data, Eloquent/query bindings and escaped `{{ }}` Blade output. Never interpolate request values into SQL or use unescaped Blade output for user content.
@@ -27,7 +29,7 @@ Never commit credentials, APP_KEY, `.env` variants, SQL exports, private media, 
 
 Laravel logs remain outside the public root. Application code logs operational outcomes without credentials or upload content. Framework errors, queue payloads/failed exceptions and SMTP log mail can contain user data: restrict log and database access, use real SMTP in production and apply your retention/privacy policy. Do not log request bodies, passwords, tokens, signed links or entire environment arrays. Exception traces are private, never a reason to turn on public production debugging.
 
-The local XAMPP root account currently has no password; this existing machine-wide setting was not changed. Laravel now uses a dedicated `goosedale_event_app` account scoped to its database, and tests use a separate `goosedale_event_test` account scoped only to the testing database. Their random passwords are stored only in ignored local environment files. Restrict the existing root account and database network access before shared/multi-user development. The project-local PHP is 8.5.14; Apache's existing PHP module was not upgraded. Use the documented project server until an approved Apache runtime update is performed.
+The local XAMPP root account currently has no password; this existing machine-wide setting was not changed. Laravel now uses a dedicated `goosedale_event_app` account scoped to its database, and tests use a separate `goosedale_event_test` account scoped only to the testing database. Their random passwords are stored only in ignored local environment files. Restrict the existing root account and database network access before shared/multi-user development. Both project-local PHP and XAMPP Apache now run PHP 8.5.14. Apache and the persistent user PATH use the side-by-side E:\xampp\php-8.5.14 installation; the original PHP files and a complete rollback backup are retained outside the web root.
 
 ## Release review
 
@@ -36,3 +38,4 @@ Run `composer validate --strict`, `composer check-platform-reqs`, `composer audi
 Back up database, matching media and APP_KEY/.env privately and test restoration in isolation. Preserve them on updates. Destructive cleanup, database resets, restoration over live records and deployment require explicit authorization. The only built-in scheduler work is a harmless heartbeat plus an opt-in bounded queue runner.
 
 Security references: [Laravel authorization](https://laravel.com/docs/13.x/authorization), [filesystem](https://laravel.com/docs/13.x/filesystem), [CSRF](https://laravel.com/docs/13.x/csrf), [deployment](https://laravel.com/docs/13.x/deployment).
+

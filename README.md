@@ -16,7 +16,7 @@ Laravel 13 with Blade, Tailwind CSS 4, Vite, session authentication and secure m
 | Laravel Vite plugin | 3.2.2 |
 | Local database server | MariaDB 10.11.19 via PDO MySQL |
 
-The project-local tool archives were downloaded from official sources and SHA256-verified. They are ignored under `.tools/`, which must never be deployed. Global XAMPP PHP is still 8.5.13; use the wrapper below to select the required runtime. No global PHP/Apache/Node settings were changed. PHP is constrained to `~8.5.14`; Node 26 and npm 11 engines are enforced. Dependencies are locked in composer.lock/package-lock.json. Do not bypass platform or peer dependency checks.
+The project-local tool archives were downloaded from official sources and SHA256-verified. They are ignored under `.tools/`, which must never be deployed. XAMPP Apache and the persistent user PATH now select PHP 8.5.14 from E:\xampp\php-8.5.14. Composer is installed alongside it. Open a new terminal to pick up the updated PATH. The original PHP installation is retained for rollback. PHP is constrained to `~8.5.13`; Node 26 and npm 11 engines are enforced. Dependencies are locked in composer.lock/package-lock.json. Do not bypass platform or peer dependency checks.
 
 ## Start locally on this machine
 
@@ -56,7 +56,7 @@ This runs `php artisan schedule:work`; it is intentionally not installed as a pe
 
 ## Install on another development machine
 
-Install PHP 8.5.14 (or approve a newer stable 8.5 patch), compatible stable Composer 2, Node 26 LTS and its bundled npm 11. Check PHP extensions and versions before installing dependencies. Use the official sources below; the local `.tools/` directory is not in source control. On a new Windows setup, official ZIP distributions can be extracted privately, verified against official checksums and selected on the terminal PATH. `scripts/dev.ps1` expects PHP and Node in `.tools/php` and `.tools/node`, plus `.tools/composer.phar`; otherwise use the commands directly with your verified tools.
+Install PHP 8.5.13 or a newer stable 8.5 patch (latest security patch recommended), compatible stable Composer 2, Node 26 LTS and its bundled npm 11. Check PHP extensions and versions before installing dependencies. Use the official sources below; the local `.tools/` directory is not in source control. On a new Windows setup, official ZIP distributions can be extracted privately, verified against official checksums and selected on the terminal PATH. `scripts/dev.ps1` expects PHP and Node in `.tools/php` and `.tools/node`, plus `.tools/composer.phar`; otherwise use the commands directly with your verified tools.
 
 Required runtime extensions: Ctype, cURL, DOM, Fileinfo, Filter, Hash, Iconv, JSON, Mbstring, OpenSSL, PCRE, PDO, PDO MySQL, Session, Tokenizer, XML, XMLWriter. ZIP helps Composer, Intl is installed locally, OPcache is recommended. Linux PCNTL supports individual queue timeouts; the bounded worker also has a parent process limit for Windows. No Docker or Redis is required.
 
@@ -160,8 +160,28 @@ Laravel's standard config files expose additional optional backend-specific sett
 
 ## Deployment and operations
 
+## Admin portal
+
+Open **http://127.0.0.1:8000/admin** with the local development server running. `/admin/dashboard` is protected by a separate session guard and a server-side administrator privilege check. Customer logins do not grant admin access. Existing users default to non-admin; no accounts were automatically promoted.
+
+Create an administrator interactively:
+
+```powershell
+.\scripts\dev.ps1 artisan app:create-admin
+```
+
+Enter a unique email and a confirmed strong password when prompted. The command rejects existing emails and never silently promotes or overwrites an existing customer. Passwords are hidden during entry and hashed by Laravel. No real administrator credentials were invented during setup.
+
+The admin UI uses the official unmodified white logo, self-hosted Baskervville/Montserrat fonts, the supplied premium palette, and separate Vite entries (`resources/css/admin.css`, `resources/js/admin.js`). Its reusable templates live in `resources/views/admin/`; controllers and validation live under their respective `Admin/` directories. Routes are in `routes/admin.php`, authorization middleware in `AuthenticateAdmin.php`, and privilege schema in the additive `add_is_admin_to_users_table` migration. Tests cover guard isolation, session rotation, authorization, rate limiting, logout, CSRF, escaping and secure account creation.
+
+The old portal's authenticated layout could not be inspected: its supplied admin URL returned an empty response with a redirect to the public site. Screenshots or authorized access are still needed to compare its internal navigation. No booking modules, dummy statistics or charts were added.
+
+Verification after admin completion: **35 tests passed, 179 assertions**; production assets and configuration/route/view caching passed. Mobile login rendering was checked in headless Chrome. Interactive mobile sidebar testing across devices remains a manual acceptance check.
+
 Read [DEPLOYMENT.md](DEPLOYMENT.md) for SSH/no-SSH steps, runtime selection, both public-root layouts, uploads, backups, rollback and the repeatable update checklist. [CRON_SETUP.md](CRON_SETUP.md) covers the single cPanel cron and opt-in database worker. [SECURITY.md](SECURITY.md) records the access model and remaining operational responsibilities. No code in this setup deploys itself to live hosting.
 
 Official references used: [Laravel 13 installation](https://laravel.com/docs/13.x/installation), [deployment](https://laravel.com/docs/13.x/deployment), [scheduling](https://laravel.com/docs/13.x/scheduling), [queues](https://laravel.com/docs/13.x/queues), [filesystem](https://laravel.com/docs/13.x/filesystem), [PHP 8.5.14](https://www.php.net/releases/8_5_14.php), [Composer](https://getcomposer.org/download/), [Node releases](https://nodejs.org/en/about/previous-releases), [Vite](https://vite.dev/guide/), [Tailwind](https://tailwindcss.com/docs/installation/using-vite).
 #   g o o s e d a l e _ n e w  
  
+
+

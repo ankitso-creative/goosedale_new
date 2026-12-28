@@ -30,6 +30,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Media::class, MediaPolicy::class);
+        RateLimiter::for('admin-login', fn (Request $request): array => [
+            Limit::perMinute(10)->by('admin-ip:'.$request->ip()),
+            Limit::perMinute(5)->by('admin-account:'.hash('sha256', strtolower((string) $request->input('email')))),
+        ]);
         RateLimiter::for('login', fn (Request $request) => [
             Limit::perMinute(10)->by('ip:'.$request->ip()),
             Limit::perMinute(5)->by('account:'.hash('sha256', strtolower((string) $request->input('email')))),

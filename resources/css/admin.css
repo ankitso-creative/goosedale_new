@@ -1,0 +1,57 @@
+@import 'tailwindcss' source(none);
+@source '../views/admin/**/*.blade.php';
+@font-face{font-family:Montserrat;src:url('../fonts/admin/montserrat-regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Montserrat;src:url('../fonts/admin/montserrat-medium.ttf') format('truetype');font-weight:500;font-display:swap}
+@font-face{font-family:Montserrat;src:url('../fonts/admin/montserrat-semibold.ttf') format('truetype');font-weight:600;font-display:swap}
+@font-face{font-family:Baskervville;src:url('../fonts/admin/baskervville-regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@theme{
+    --color-noir:#0D0D10;--color-jet:#1A1A1F;--color-champagne:#C9B98F;--color-platinum:#E5E4E2;--color-pearl:#F4EFE6;--color-plum:#702652;--color-night:#4A1A33;
+    --color-silver-start:#A3A7AD;--color-silver-middle:#F7F7F7;--color-silver-end:#AEB2B8;
+    --font-sans:Montserrat,sans-serif;--font-heading:Baskervville,serif;
+}
+@layer base{
+    body{font-family:var(--font-sans);font-size:14px;line-height:1.65;margin:0}
+    h1,h2{font-family:var(--font-heading);font-weight:400}
+    button,a,input{touch-action:manipulation}
+    button{cursor:pointer}
+    :focus-visible{outline:3px solid var(--color-champagne);outline-offset:4px}
+    [hidden]{display:none!important}
+}
+@layer components{
+    .admin-login{grid-template-columns:minmax(0,1fr)}
+    .admin-login .login-card{min-width:0;justify-self:center}
+    .admin-form,.admin-form input,.admin-form>div{min-width:0}
+    .admin-login{min-height:100dvh;display:grid;place-items:center;padding:32px 20px;background:var(--color-noir);color:var(--color-pearl)}
+    .login-card{width:100%;max-width:432px;padding:48px 40px;background:var(--color-jet);border:1px solid #c9b98f40;border-radius:8px}
+    .brand-logo{width:218px;height:auto;margin:0 auto 48px}
+    .admin-form{display:grid;gap:24px}
+    .admin-form label{display:block;margin-bottom:8px;font-size:13px;font-weight:500}
+    .admin-form input{width:100%;min-height:48px;padding:12px 14px;border:1px solid #a3a7ad88;border-radius:4px;background:var(--color-noir);color:var(--color-pearl);font:inherit}
+    .admin-form input:focus{border-color:var(--color-champagne)}
+    .admin-form input[aria-invalid]{border-color:var(--color-champagne)}
+    .password-field{position:relative}.password-field input{padding-right:74px}
+    .password-toggle{position:absolute;right:12px;top:0;min-height:48px;color:var(--color-champagne);font-size:12px}
+    .admin-button{min-height:48px;border-radius:4px;background:var(--color-plum);color:var(--color-pearl);font-weight:600;letter-spacing:.08em;transition:background .15s}
+    .admin-button:hover{background:var(--color-night)}
+    .field-error{color:var(--color-champagne);font-size:12px;margin-top:8px}
+    .admin-workspace{min-height:100dvh;background:var(--color-pearl);color:var(--color-noir)}
+    .admin-sidebar{position:fixed;inset:0 auto 0 0;width:256px;background:var(--color-noir);color:var(--color-platinum);padding:36px 24px;display:flex;flex-direction:column;z-index:40}
+    .sidebar-brand{position:relative}.sidebar-brand img{width:190px;height:auto}
+    .sidebar-caption{color:var(--color-champagne);font-size:10px;letter-spacing:.2em;text-transform:uppercase;margin:48px 12px 18px}
+    .sidebar-link{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:4px;background:var(--color-jet);border-left:2px solid var(--color-champagne);font-weight:500}
+    .sidebar-link svg{color:var(--color-champagne)}
+    .sidebar-logout{margin-top:auto;border-top:1px solid #a3a7ad40;padding-top:24px}
+    .sidebar-logout button{display:flex;justify-content:space-between;width:100%;padding:10px 12px;color:var(--color-platinum)}
+    .workspace-content{margin-left:256px}.admin-header{min-height:96px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 48px;border-bottom:1px solid #a3a7ad55}
+    .header-location{display:flex;align-items:center;gap:16px;font-size:12px}.header-location strong{font-weight:500}.breadcrumb-divider{margin:0 12px;color:var(--color-plum)}
+    .administrator-info{text-align:right;min-width:0;overflow-wrap:anywhere}.administrator-info span{font-size:13px;font-weight:500}.administrator-info small{display:block;color:var(--color-night);font-size:11px}
+    .dashboard-content{padding:48px;max-width:1440px;margin:auto}.eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--color-night);margin-bottom:8px}
+    .page-heading h1{font-size:40px;line-height:1.2;margin-bottom:32px}.admin-card{background:var(--color-silver-middle);border:1px solid #a3a7ad66;border-radius:6px;padding:64px 32px;text-align:center}
+    .workspace-mark{display:grid;place-items:center;margin:0 auto 24px;width:56px;height:56px;background:var(--color-pearl);border:1px solid var(--color-champagne);color:var(--color-plum);font-family:var(--font-heading);font-size:32px;border-radius:50%}
+    .admin-card h2{font-size:32px;margin-bottom:12px}.admin-card p{font-size:14px;color:var(--color-jet)}
+    .account-details{display:grid;gap:4px;margin:32px auto 0;padding-top:24px;border-top:1px solid var(--color-platinum);max-width:420px;overflow-wrap:anywhere}.account-details span{font-size:12px}.account-details strong{font-weight:500}
+    .sidebar-open,.sidebar-close{display:none}.sidebar-overlay{position:fixed;inset:0;background:#0d0d10b3;z-index:30}.skip-link{position:fixed;top:-80px;left:16px;padding:12px;background:var(--color-pearl);z-index:60}.skip-link:focus{top:12px}
+    @media(max-width:900px){.admin-sidebar{transform:translateX(-100%);transition:transform .2s}.admin-workspace[data-sidebar-open] .admin-sidebar{transform:translateX(0)}.workspace-content{margin-left:0}.sidebar-open,.sidebar-close{display:block;min-width:44px;min-height:44px}.sidebar-close{position:absolute;right:-12px;top:-18px;font-size:28px}.admin-header{padding:20px 24px}.dashboard-content{padding:32px 24px}.header-location>span{display:none}}
+    @media(max-width:480px){.login-card{padding:36px 24px}.admin-header{gap:12px}.admin-card{padding:40px 20px}.page-heading h1{font-size:34px}.brand-logo{width:190px}.administrator-info{max-width:220px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+}

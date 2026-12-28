@@ -10,8 +10,8 @@ if (PHP_SAPI !== 'cli') {
 }
 
 $errors = [];
-if (PHP_VERSION_ID < 80514 || PHP_VERSION_ID >= 80600) {
-    $errors[] = 'PHP 8.5.14 or a later stable 8.5 patch is required.';
+if (PHP_VERSION_ID < 80513 || PHP_VERSION_ID >= 80600) {
+    $errors[] = 'PHP 8.5.13 or a later stable 8.5 patch is required.';
 }
 foreach (['ctype', 'curl', 'dom', 'fileinfo', 'filter', 'hash', 'iconv', 'json', 'mbstring', 'openssl', 'pcre', 'pdo', 'pdo_mysql', 'session', 'tokenizer', 'xml', 'xmlwriter'] as $extension) {
     if (! extension_loaded($extension)) {

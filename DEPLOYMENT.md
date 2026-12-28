@@ -4,7 +4,7 @@ This is a deployment runbook, not a record of a live deployment. No hosting acco
 
 ## Hosting requirements
 
-- PHP **8.5.14**, or an approved later stable 8.5 security patch, for BOTH the website and CLI. The project constrains PHP to `~8.5.14`; never bypass Composer platform checks. Laravel is locked to the installed stable 13.x release in `composer.lock`.
+- PHP **8.5.13 or later within 8.5** for BOTH the website and CLI. The project constrains PHP to `~8.5.13` for local compatibility; use the latest supported 8.5 security patch in production. Never bypass Composer platform checks. Laravel is locked to the installed stable 13.x release in `composer.lock`.
 - PHP extensions: Ctype, cURL, DOM, Fileinfo, Filter, Hash, Iconv, JSON, Mbstring, OpenSSL, PCRE, PDO, PDO MySQL, Session, Tokenizer, XML and XMLWriter. ZIP is useful for Composer installs; Intl is available locally. PCNTL enables individual queue job timeouts on Linux, but is unavailable on Windows. OPcache is recommended.
 - Laravel supports MySQL 5.7+ and MariaDB 10.3+; use a vendor-supported server release, preferably MySQL 8 or MariaDB 10.11+. Confirm the actual hosting version with `SELECT VERSION()`. Local testing uses MariaDB 10.11.19 via PDO MySQL. Oracle MySQL has not been tested here.
 - Apache 2.4 with rewrite support and the supplied public `.htaccess` rules permitted. If `Options` or headers directives are forbidden, have hosting support apply equivalent server configuration; never remove access restrictions as a quick fix.
@@ -30,6 +30,8 @@ In cPanel **Domains → Manage → Document Root**, select `/home/CPANEL_USERNAM
 5. Make a consistent database backup and matching copies of `storage/app/private`, `storage/app/public`, production `.env` and any separate public uploads. Keep them encrypted outside the document root and off-host. Pause writes for consistency when needed. Record a rollback version and verify backup restoration on a separate database.
 
 ## Initial deployment with SSH or Terminal
+
+For the admin portal release, include the new admin controllers/request/middleware/command, routes, templates, fonts/logo source assets and compiled `public/build/`. Run the additive `add_is_admin_to_users_table` migration through the normal reviewed migration process. Existing accounts remain non-admin. Provision the first administrator with `PHP artisan app:create-admin` interactively, then visit `https://YOUR_DOMAIN/admin`. On hosts without Terminal, request a secure interactive provisioning session from hosting support; do not expose an HTTP account-creation script or place passwords in cron arguments. Laravel Boost is development-only and omitted by production `composer install --no-dev`. The scheduler and cron command are unchanged.
 
 1. Upload to `laravel-app/` outside the web root. Select PHP 8.5 in **MultiPHP Manager** or the provider's **Select PHP Version**, then verify the exact patch and extensions. CLI and web PHP can differ. Ask support for a PHP information report if needed; do not leave `phpinfo()` publicly accessible.
 2. Create the database and a dedicated database user in **MySQL Database Wizard / Manage My Databases**. Assign privileges only to this database. Use cPanel's fully prefixed names in `.env`; do not use root or a blank password.
