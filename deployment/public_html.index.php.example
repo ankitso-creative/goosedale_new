@@ -1,0 +1,17 @@
+<?php
+
+// Copy to public_html/index.php ONLY for the split public_html layout.
+// Both directories are siblings inside the hosting account home.
+use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
+
+define('LARAVEL_START', microtime(true));
+$applicationRoot = dirname(__DIR__).'/laravel-app';
+
+if (file_exists($maintenance = $applicationRoot.'/storage/framework/maintenance.php')) {
+    require $maintenance;
+}
+require $applicationRoot.'/vendor/autoload.php';
+/** @var Application $app */
+$app = require_once $applicationRoot.'/bootstrap/app.php';
+$app->handleRequest(Request::capture());

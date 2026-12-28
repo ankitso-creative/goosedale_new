@@ -1,0 +1,29 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('media', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignId('user_id')->constrained()->restrictOnDelete();
+            $table->string('disk', 64);
+            $table->string('path')->unique();
+            $table->string('visibility', 16)->default('private');
+            $table->string('mime_type', 100);
+            $table->unsignedBigInteger('size');
+            $table->timestamps();
+            $table->index(['user_id', 'created_at']);
+            $table->index('visibility');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('media');
+    }
+};
